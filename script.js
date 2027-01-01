@@ -1,3 +1,12 @@
+const resetScrollIfNoHash = () => {
+  if (!window.location.hash) {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
+};
+
+window.addEventListener("pageshow", resetScrollIfNoHash);
+window.addEventListener("load", resetScrollIfNoHash);
+
 document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -55,6 +64,24 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (window.location.hash) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    });
+  });
+
+  // Sayfa içi menü/bölüm tıklamalarında yumuşak kaydırma (ilk yüklemede animasyon yok)
+  document.querySelectorAll('a[href^="#"]:not([href="#"]):not([href="#top"])').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const targetId = link.getAttribute("href");
+      const targetEl = targetId ? document.querySelector(targetId) : null;
+      if (!targetEl) return;
+      e.preventDefault();
+      closeMenu();
+      targetEl.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      if (window.location.hash !== targetId) {
+        history.pushState(null, "", targetId);
       }
     });
   });
